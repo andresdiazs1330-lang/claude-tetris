@@ -55,7 +55,12 @@ jobs:
             Explora el código (game.js, index.html, style.css) para fundamentar el análisis.
             NO modifiques ningún archivo del repositorio ni propongas un PR; solo diagnostica.
 
-            Publica UN comentario con este formato exacto (en español). La primera línea debe ser el marcador oculto:
+            Publica UN comentario con este formato exacto (en español). La primera línea debe ser el marcador oculto.
+            El comentario debe estar escrito en Markdown válido que GitHub (GitHub Flavored Markdown) renderice correctamente:
+            usa encabezados (##), negritas, listas con "-" o numeradas, `código en línea` para nombres de archivos y funciones,
+            bloques de código con triple acento grave y el lenguaje (```js) para fragmentos, y saltos de línea en blanco entre secciones.
+            No uses HTML (salvo el marcador oculto) ni texto plano sin formato. Al pasar el contenido a gh, usa saltos de línea
+            reales dentro de --body (no secuencias literales "\n") para que el Markdown no se rompa.
 
             <!-- claude-issue-triage -->
             ## 🔍 Diagnóstico automático
