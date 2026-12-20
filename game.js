@@ -93,12 +93,18 @@ function rotateCW(shape) {
 
 function tryRotate() {
   const rotated = rotateCW(current.shape);
-  const kicks = [0, -1, 1, -2, 2];
-  for (const kick of kicks) {
-    if (!collide(rotated, current.x + kick, current.y)) {
-      current.shape = rotated;
-      current.x += kick;
-      return;
+  // Wall kicks: primero desplazamientos horizontales en la misma fila,
+  // luego los mismos con la pieza subida 1 o 2 filas (bloques apilados al lado).
+  const dxs = [0, -1, 1, -2, 2];
+  const dys = [0, -1, -2];
+  for (const dy of dys) {
+    for (const dx of dxs) {
+      if (!collide(rotated, current.x + dx, current.y + dy)) {
+        current.shape = rotated;
+        current.x += dx;
+        current.y += dy;
+        return;
+      }
     }
   }
 }
