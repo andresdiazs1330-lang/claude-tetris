@@ -69,6 +69,23 @@ function levelDropInterval(lv) {
   return Math.max(100, 1000 - (lv - 1) * 90);
 }
 
+function themeVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+const themeToggle = document.getElementById('theme-toggle');
+const themeText = document.getElementById('theme-text');
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('theme', theme); } catch (_) {}
+  const isLight = theme === 'light';
+  themeToggle.setAttribute('aria-checked', String(isLight));
+  themeText.textContent = isLight ? 'Claro' : 'Oscuro';
+  // repintar (el bucle no corre en pausa / game over)
+  if (board && current && next) { draw(); drawNext(); }
+}
+
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
@@ -103,12 +120,18 @@ function rotateCW(shape) {
 
 function tryRotate() {
   const rotated = rotateCW(current.shape);
-  const kicks = [0, -1, 1, -2, 2];
-  for (const kick of kicks) {
-    if (!collide(rotated, current.x + kick, current.y)) {
-      current.shape = rotated;
-      current.x += kick;
-      return;
+  // Wall kicks: primero desplazamientos horizontales en la misma fila,
+  // luego los mismos con la pieza subida 1 o 2 filas (bloques apilados al lado).
+  const dxs = [0, -1, 1, -2, 2];
+  const dys = [0, -1, -2];
+  for (const dy of dys) {
+    for (const dx of dxs) {
+      if (!collide(rotated, current.x + dx, current.y + dy)) {
+        current.shape = rotated;
+        current.x += dx;
+        current.y += dy;
+        return;
+      }
     }
   }
 }
@@ -204,13 +227,13 @@ function roundedRectPath(context, x, y, w, h, r) {
 const SKINS = {
   retro: {
     name: 'Retro',
-    background: '#1a1a25',
-    grid: '#22222e',
+    get background() { return themeVar('--board-bg'); }, // Retro sigue el tema claro/oscuro
+    get grid() { return themeVar('--grid'); },
     palette: COLORS,
     drawBlock(context, px, py, size, color) {
       context.fillStyle = color;
       context.fillRect(px + 1, py + 1, size - 2, size - 2);
-      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillStyle = themeVar('--block-highlight');
       context.fillRect(px + 1, py + 1, size - 2, 4);
     },
   },
@@ -218,7 +241,7 @@ const SKINS = {
     name: 'Neon',
     background: '#000000',
     grid: '#12121c',
-    palette: [null, '#00f0ff', '#fff700', '#d400ff', '#39ff14', '#ff073a', '#4d6bff', '#ff9500'],
+    palette: [null, '#00f0ff', '#fff700', '#d400ff', '#39ff14', '#ff073a', '#4d6bff', '#ff9500', '#ff4fd8'],
     drawBlock(context, px, py, size, color) {
       context.shadowColor = color;
       context.shadowBlur = 12;
@@ -235,7 +258,7 @@ const SKINS = {
     name: 'Pastel',
     background: '#fdf6f0',
     grid: '#efe3da',
-    palette: [null, '#a8e6f0', '#fff1a8', '#d9b8f0', '#b8f0c4', '#f7b6bd', '#b5c0f2', '#fcd3a6'],
+    palette: [null, '#a8e6f0', '#fff1a8', '#d9b8f0', '#b8f0c4', '#f7b6bd', '#b5c0f2', '#fcd3a6', '#f7c1dc'],
     drawBlock(context, px, py, size, color) {
       roundedRectPath(context, px + 2, py + 2, size - 4, size - 4, 7);
       context.fillStyle = color;
@@ -249,7 +272,7 @@ const SKINS = {
     name: 'Pixel art',
     background: '#101820',
     grid: '#1a2430',
-    palette: [null, '#41c7e8', '#f2d338', '#a050c8', '#58b848', '#d84040', '#4868d8', '#e88830'],
+    palette: [null, '#41c7e8', '#f2d338', '#a050c8', '#58b848', '#d84040', '#4868d8', '#e88830', '#d84a8c'],
     drawBlock(context, px, py, size, color) {
       const u = Math.max(2, Math.floor(size / 6)); // "pixel" del patrón
       context.fillStyle = color;
@@ -630,5 +653,15 @@ document.getElementById('controls-btn').addEventListener('click', () => {
 startLevelSel.addEventListener('change', () => {
   startLevel = parseInt(startLevelSel.value, 10) || 1;
 });
+
+themeToggle.addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  themeToggle.blur(); // evitar que Space/Enter vuelvan a activar el botón
+});
+
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('theme'); } catch (_) {}
+setTheme(savedTheme === 'light' ? 'light' : 'dark');
+
 
 showStartScreen();
