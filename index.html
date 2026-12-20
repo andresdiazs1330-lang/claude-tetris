@@ -25,6 +25,10 @@
           <span class="label">LEVEL</span>
           <span class="value" id="level">1</span>
         </div>
+        <div class="panel-section">
+          <span class="label">COMBO</span>
+          <span class="value" id="combo">0</span>
+        </div>
 
         <div class="panel-section">
           <span class="label">NEXT</span>
@@ -57,6 +61,16 @@
         <div class="overlay-box">
           <p id="overlay-title">GAME OVER</p>
           <p id="overlay-score"></p>
+          <div id="go-records" class="records hidden">
+            <p id="go-message" class="rec-message"></p>
+            <div id="name-form" class="name-form hidden">
+              <input id="name-input" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" />
+              <button id="name-save-btn" class="small-btn">Guardar</button>
+            </div>
+            <div id="go-list" class="rec-list"></div>
+            <div id="go-stats" class="rec-stats"></div>
+            <button id="go-reset-btn" class="small-btn danger">Resetear records</button>
+          </div>
           <button id="restart-btn">Reiniciar</button>
           <div id="pause-menu" class="pause-menu">
             <button id="resume-btn" class="menu-btn">Reanudar</button>
@@ -79,6 +93,17 @@
               </select>
             </label>
           </div>
+        </div>
+      </div>
+
+      <div id="start-screen" class="start-screen">
+        <div class="overlay-box">
+          <p class="start-title">TETRIS</p>
+          <p class="rec-heading">TOP 5</p>
+          <div id="start-list" class="rec-list"></div>
+          <div id="start-stats" class="rec-stats"></div>
+          <button id="play-btn">Jugar</button>
+          <button id="start-reset-btn" class="small-btn danger">Resetear records</button>
         </div>
       </div>
     </div>
